@@ -25,3 +25,17 @@ Residue:
 
 - The native source list is transcribed from `make V=1` for GNU diffutils 3.12 and should be regenerated when the upstream version changes.
 - The port does not model NLS, install outputs, generated documentation, the gnulib test subtree, or Automake XFAIL semantics for `large-subopt`.
+
+## Review (Claude, 2026-06-10, adversarial pass)
+
+- No defects found — sixth consecutive clean review. Verified hands-on:
+  41 tests/ files reconcile (32 wired + 9 excluded); both sides identical
+  (30 pass / 2 skips); the 2 skips are upstream-legitimate locale
+  self-skips (diffutils' init.sh skips when a locale is unavailable
+  instead of hard-requiring it, which is why this port needs no locale
+  exclusions where sed/grep needed many); the single upstream XFAIL
+  (large-subopt) is excluded with a verified reason; all four binaries
+  (diff, cmp, diff3, sdiff) ship on both sides.
+- Ran as one of two parallel codex ports (with xz) — no interference
+  observed; the shared content-addressed disk cache handled concurrent
+  writers fine.
