@@ -1,0 +1,6 @@
+Project: GNU diffutils
+Version: 3.12
+Primary source URL: https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz
+Primary source sha256: 7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd
+Retrieval date: 2026-06-10
+License rationale: GPL-3.0-or-later license in COPYING; README identifies GNU diffutils as free software. Test scripts and fixtures are retained unchanged from the fetched release archive.

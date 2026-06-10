@@ -1,0 +1,7 @@
+{"label":"unified difference","args":["-u","a.txt","b.txt"],"files":{"a.txt":"one\ntwo\n","b.txt":"one\nthree\n"},"exit":1}
+{"label":"brief same","args":["-q","same1.txt","same2.txt"],"files":{"same1.txt":"same\n","same2.txt":"same\n"}}
+{"label":"ignore whitespace","args":["-w","left.txt","right.txt"],"files":{"left.txt":"a b\n","right.txt":"ab\n"}}
+{"label":"stdin dash","args":["-","expected.txt"],"stdin":"alpha\nbeta\n","files":{"expected.txt":"alpha\nbeta\n"}}
+{"label":"version","args":["--version"]}
+{"label":"help","args":["--help"]}
+{"label":"missing file","args":["no-such-file","also-missing"],"exit":2}

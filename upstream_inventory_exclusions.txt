@@ -1,0 +1,9 @@
+tests/Makefile.am support metadata, not an Automake TESTS script
+tests/Makefile.in generated support metadata, not an Automake TESTS script
+tests/envvar-check sourced by Automake TESTS_ENVIRONMENT, not a standalone test
+tests/init.cfg sourced by tests/init.sh, not a standalone test
+tests/init.sh upstream test harness support, not a standalone test
+tests/t-local.sh sourced by tests/init.sh, not a standalone test
+tests/large-subopt upstream XFAIL_TESTS entry; documented expected failure in Automake metadata
+tests/large-subopt.in1 fixture for tests/large-subopt, not a standalone test
+tests/large-subopt.in2 fixture for tests/large-subopt, not a standalone test

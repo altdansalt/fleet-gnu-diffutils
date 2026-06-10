@@ -1,0 +1,196 @@
+load("@hello_build//tools:autotools.bzl", "configure_make")
+load("@hello_build//tools:contract.bzl", "port_contract_test")
+load("@hello_build//tools:inventory.bzl", "upstream_inventory_test")
+load("@hello_build//tools:parity.bzl", "parity_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+CONFIGURE_ARGS = [
+    "--disable-nls",
+]
+
+WIRED_TESTS = [
+    "tests/basic",
+    "tests/bignum",
+    "tests/binary",
+    "tests/brief-vs-stat-zero-kernel-lies",
+    "tests/bug-64316",
+    "tests/cmp",
+    "tests/colliding-file-names",
+    "tests/colors",
+    "tests/diff3",
+    "tests/empty-file",
+    "tests/excess-slash",
+    "tests/expand-tabs",
+    "tests/filename-quoting",
+    "tests/function-line-vs-leading-space",
+    "tests/help-version",
+    "tests/ifdef",
+    "tests/ignore-case",
+    "tests/ignore-matching-lines",
+    "tests/ignore-tab-expansion",
+    "tests/invalid-re",
+    "tests/label-vs-func",
+    "tests/new-file",
+    "tests/no-dereference",
+    "tests/no-newline-at-eof",
+    "tests/side-by-side",
+    "tests/side-by-side-seq",
+    "tests/starting-file",
+    "tests/stdin",
+    "tests/strcoll-0-names",
+    "tests/strip-trailing-cr",
+    "tests/timezone",
+    "tests/y2038-vs-32bit",
+]
+
+configure_make(
+    name = "legacy_build",
+    srcs = ["@gnu_diffutils_src//:tree"],
+    configure = "@gnu_diffutils_src//:configure",
+    configure_args = CONFIGURE_ARGS,
+    out_binaries = [
+        "src/cmp",
+        "src/diff",
+        "src/diff3",
+        "src/sdiff",
+    ],
+)
+
+alias(
+    name = "legacy_binary",
+    actual = ":legacy_build_diff",
+)
+
+alias(
+    name = "legacy_cmp",
+    actual = ":legacy_build_cmp",
+)
+
+alias(
+    name = "legacy_diff3",
+    actual = ":legacy_build_diff3",
+)
+
+alias(
+    name = "legacy_sdiff",
+    actual = ":legacy_build_sdiff",
+)
+
+sh_test(
+    name = "legacy_test",
+    size = "large",
+    srcs = ["tests/run_upstream_tests.sh"],
+    args = [
+        "$(rootpath :legacy_binary)",
+        "$(rootpath :legacy_cmp)",
+        "$(rootpath :legacy_diff3)",
+        "$(rootpath :legacy_sdiff)",
+        "$(rootpath @gnu_diffutils_src//:tests/init.sh)",
+    ] + [
+        "$(rootpath @gnu_diffutils_src//:%s)" % test
+        for test in WIRED_TESTS
+    ],
+    data = [
+        ":legacy_binary",
+        ":legacy_cmp",
+        ":legacy_diff3",
+        ":legacy_sdiff",
+        "@gnu_diffutils_src//:tests/init.sh",
+        "@gnu_diffutils_src//:tests_tree",
+    ] + [
+        "@gnu_diffutils_src//:%s" % test
+        for test in WIRED_TESTS
+    ],
+)
+
+alias(
+    name = "bazel_build",
+    actual = "@gnu_diffutils_src//:diff",
+)
+
+alias(
+    name = "bazel_binary",
+    actual = "@gnu_diffutils_src//:diff",
+)
+
+alias(
+    name = "bazel_cmp",
+    actual = "@gnu_diffutils_src//:cmp",
+)
+
+alias(
+    name = "bazel_diff3",
+    actual = "@gnu_diffutils_src//:diff3",
+)
+
+alias(
+    name = "bazel_sdiff",
+    actual = "@gnu_diffutils_src//:sdiff",
+)
+
+sh_test(
+    name = "bazel_test",
+    size = "large",
+    srcs = ["tests/run_upstream_tests.sh"],
+    args = [
+        "$(rootpath :bazel_binary)",
+        "$(rootpath :bazel_cmp)",
+        "$(rootpath :bazel_diff3)",
+        "$(rootpath :bazel_sdiff)",
+        "$(rootpath @gnu_diffutils_src//:tests/init.sh)",
+    ] + [
+        "$(rootpath @gnu_diffutils_src//:%s)" % test
+        for test in WIRED_TESTS
+    ],
+    data = [
+        ":bazel_binary",
+        ":bazel_cmp",
+        ":bazel_diff3",
+        ":bazel_sdiff",
+        "@gnu_diffutils_src//:tests/init.sh",
+        "@gnu_diffutils_src//:tests_tree",
+    ] + [
+        "@gnu_diffutils_src//:%s" % test
+        for test in WIRED_TESTS
+    ],
+)
+
+sh_test(
+    name = "suite_polarity_test",
+    size = "small",
+    srcs = ["tests/suite_polarity.sh"],
+    args = [
+        "$(rootpath tests/run_upstream_tests.sh)",
+        "$(rootpath @gnu_diffutils_src//:tests/init.sh)",
+        "$(rootpath @gnu_diffutils_src//:tests/help-version)",
+    ],
+    data = [
+        "tests/run_upstream_tests.sh",
+        "@gnu_diffutils_src//:tests/init.sh",
+        "@gnu_diffutils_src//:tests_tree",
+        "@gnu_diffutils_src//:tests/help-version",
+    ],
+)
+
+parity_test(
+    name = "parity_test",
+    size = "small",
+    bazel_binary = ":bazel_binary",
+    cases_jsonl = "parity_cases.jsonl",
+    legacy_binary = ":legacy_binary",
+)
+
+upstream_inventory_test(
+    name = "upstream_inventory_test",
+    exclusions_file = "upstream_inventory_exclusions.txt",
+    patterns = ["tests/*"],
+    repo_hint = "gnu_diffutils_src",
+    tree = "@gnu_diffutils_src//:tests_tree",
+    wired = WIRED_TESTS,
+)
+
+port_contract_test(
+    name = "port_contract_test",
+    upstream = "UPSTREAM",
+    repo_name = "gnu_diffutils",
+)

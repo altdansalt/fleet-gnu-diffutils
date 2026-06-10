@@ -1,0 +1,24 @@
+module(
+    name = "gnu_diffutils",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "hello_build", version = "0.1.0")
+git_override(
+    module_name = "hello_build",
+    remote = "https://github.com/altdansalt/hello-build.git",
+    commit = "65dd71d9740bcc79ffc34b9e498c5be168e1050a",
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "gnu_diffutils_src",
+    build_file = "//:gnu_diffutils.BUILD.bazel",
+    sha256 = "7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd",
+    strip_prefix = "diffutils-3.12",
+    url = "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz",
+)
